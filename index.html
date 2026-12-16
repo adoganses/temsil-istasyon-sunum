@@ -273,6 +273,22 @@ body.idle,body.idle *{cursor:none!important}
 #help .hl1{margin:0 0 10px;font:600 17px/1.4 var(--sans);color:#F7F3EE}
 @media print{#ctrl,#cProg,#blackout{display:none!important}}
 
+/* ===== v5 ===== */
+#ctrl{opacity:.62;pointer-events:auto;background:rgba(15,27,45,.55);padding:5px;gap:4px;transition:opacity .3s}
+#ctrl:hover{opacity:1}
+.cbtn{width:64px;height:64px}
+.cbtn svg{width:32px;height:32px}
+#cProg{opacity:.8}
+.cbtn.dis{opacity:.35}
+.af:not(.co){border-radius:12px;transform-origin:left center;transition:opacity .3s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease),background-color .3s var(--ease),outline-color .3s,outline-offset .3s}
+.mid.af,.clock.af,.s10 .af{transform-origin:center}
+.s10 .af{width:fit-content;margin-left:auto;margin-right:auto}
+.af.fon:not(.co){background:rgba(201,162,39,.13);box-shadow:0 0 0 14px rgba(201,162,39,.13),0 0 46px rgba(201,162,39,.35);transform:scale(1.03)}
+.dark .af.fon:not(.co){background:rgba(201,162,39,.16);box-shadow:0 0 0 14px rgba(201,162,39,.16),0 0 56px rgba(201,162,39,.45)}
+.co.af.fon .tag{transform:translateX(-50%) scale(1.07);border-color:var(--gold);box-shadow:0 0 0 6px rgba(201,162,39,.3),0 18px 40px -14px rgba(15,27,45,.5)}
+.slide.foc [data-f]:not(.fon):not(.b),.slide.foc [data-f].b.on:not(.fon){opacity:.42!important}
+@media (hover:hover){.slide:not(.foc) .af:not(.co):hover{outline-color:rgba(201,162,39,.6);outline-offset:9px}}
+
 </style>
 </head>
 <body>
@@ -457,18 +473,18 @@ body.idle,body.idle *{cursor:none!important}
 <div id="wall"></div>
 <div id="ui"><div id="pips" style="display:none"></div><span class="num2" id="num">01 / 10</span><svg id="prog" viewBox="0 0 430 40"><path class="base" id="progBase"/><path class="done" id="progDone"/><g id="progNodes"></g></svg></div>
 </div>
-<div id="notes"><h4 id="notesT">Konuşmacı notu</h4><div id="notesB"></div><div class="keys">Tıkla / kumanda: ileri · Sağ tık: geri · Cümleye tıkla: vurgula, tekrar tıkla: kapat · B: siyah ekran · Esc: vurguyu kapat · O: genel bakış · F: tam ekran · H: yardım · N: notları gizle</div></div>
-<div id="help"><h4>Kumanda</h4><p class="hl1">Tıkla / kumanda: ileri · Sağ tık: geri · Cümleye tıkla: vurgula</p><table>
-<tr><td>Fare: sol tık (boş alan)</td><td>Sonraki adım / slayt</td></tr>
-<tr><td>Fare: sağ tık</td><td>Geri</td></tr>
-<tr><td>Cümleye / karta tıkla</td><td>Vurgula (diğerleri soluklaşır) · tekrar tıkla: kapat</td></tr>
+<div id="notes"><h4 id="notesT">Konuşmacı notu</h4><div id="notesB"></div><div class="keys">Cümleye/öğeye tıkla: vurgula · tekrar tıkla: söndür · ilerlemek: kumanda, ok tuşları, ‹ › · sayfa bitince boş alana tıkla: sonraki sayfa · B: siyah ekran · Esc: vurguyu kapat · O: genel bakış · F: tam ekran · H: yardım · N: notları gizle</div></div>
+<div id="help"><h4>Kumanda</h4><p class="hl1">Cümleye/öğeye tıkla: vurgula · Tekrar tıkla: söndür · İlerlemek için: kumanda, ok tuşları veya köşedeki ‹ › düğmeleri<br>Sayfa bitince boş alana tıkla: sonraki sayfa</p><table>
+<tr><td>Cümleye / öğeye tıkla</td><td>Vurgula (diğerleri soluklaşır) · tekrar tıkla: söndür · başka öğeye tıkla: vurgu oraya geçer</td></tr>
+<tr><td>Boş alana tıkla</td><td>Vurguyu söndür · sayfa bitince: sonraki sayfa</td></tr>
+<tr><td>Köşedeki ‹ ›</td><td>Geri / ileri</td></tr>
 <tr><td>Kumanda · PageDown · → · ↓ · Boşluk · Enter</td><td>İleri</td></tr>
 <tr><td>Kumanda · PageUp · ← · ↑</td><td>Geri</td></tr>
 <tr><td>B · .</td><td>Siyah ekran aç / kapat</td></tr>
 <tr><td>F · F5</td><td>Tam ekran</td></tr>
 <tr><td>Kaydır (dokunmatik)</td><td>Sola: ileri · sağa: geri</td></tr>
-<tr><td>Tab · 1–5</td><td>Sıradaki / n. öğeyi vurgula</td></tr>
-<tr><td>Esc</td><td>Vurguyu kapat</td></tr>
+<tr><td>Tab · 1–9</td><td>Sıradaki / n. öğeyi vurgula</td></tr>
+<tr><td>Esc</td><td>Vurguyu söndür</td></tr>
 <tr><td>O · N</td><td>Genel bakış · konuşmacı notları</td></tr>
 <tr><td>Home / End</td><td>Başa / sona</td></tr>
 <tr><td>H · ?</td><td>Bu yardımı aç / kapat</td></tr></table></div>
@@ -912,7 +928,10 @@ function toggleOv(force){ov=force!==undefined?force:!ov;finishNow();clearFocus()
 })();
 
 /* ---------- tap-to-focus (v3) ---------- */
-const TAPORB=[1,2,5];
+/* v5: auto-clickable content (headings, kickers, subs, cover/closing lines, chips, labels, clock, band middle) */
+slides.forEach((s,i)=>{let n=0;s.querySelectorAll('.k1,.k2,h1,h2,.kick,.sub,.mn,.st,.who,.mid,.clock,.co,.pill,.fact,.exl').forEach(el=>{
+  if(el.dataset.f||el.closest('[data-f]')||el.querySelector('[data-f]'))return;el.dataset.f='a'+i+'_'+(n++);el.classList.add('af');});});
+const TAPORB=[0,1,2,3,4,5,6,7,8,9];
 let fKey=null;
 const HGRP=[[1,6,9],[2,4,11],[0,7,10]],HLC=['#E85D4C','#4A7C59','#C9A227'];
 const STW=[{x:330,y:470},{x:800,y:560},{x:1290,y:600}];
@@ -981,21 +1000,27 @@ const UIZONE='#ctrl,#notes,#help';
 let tS=null;
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest(UIZONE)){tS=null;return;}tS={x:e.clientX,y:e.clientY,b:e.button,t:e.target};});
 document.addEventListener('pointerup',e=>{if(!tS)return;const s=tS;tS=null;blurAll();
-  if(s.b!==0||e.button!==0)return;            /* right / middle: handled by contextmenu */
+  if(s.b!==0||e.button!==0)return;
   const dx=e.clientX-s.x,dy=e.clientY-s.y;
   if(black){setBlack(false);return;}
   if(ov){const el=document.elementFromPoint(e.clientX,e.clientY);const sl=el&&el.closest('.slide');if(sl){const t=slides.indexOf(sl);toggleOv(false);idx=-1;go(t,0,{instant:true});}return;}
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){dx<0?next():prev();return;}
+  if(e.pointerType==='touch'&&Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?next():prev();return;}  /* touch swipe only */
   if(Math.abs(dx)>14||Math.abs(dy)>14)return;
   if($('help').classList.contains('show')){$('help').classList.remove('show');return;}
   const key=hitFocus(e.target);
   if(key!==null){tapFocus(key);return;}
-  next();});
-document.addEventListener('contextmenu',e=>{e.preventDefault();if(e.target.closest&&e.target.closest(UIZONE))return;blurAll();if(black){setBlack(false);return;}if(ov)return;prev();});
+  bgClick();});
+/* empty background: clear highlight first; if the slide is fully built, the next empty click goes to the next slide */
+function bgClick(){if(anim&&anim.tr.isFocus)finishNow();
+  if(fKey){applyFocus(null);return;}
+  if(anim)return;
+  if(step>=maxStep[idx]&&idx<N-1)next();}
+document.addEventListener('contextmenu',e=>{e.preventDefault();});
+window.addEventListener('wheel',e=>{if(!e.target.closest||!e.target.closest('#notes,#help'))e.preventDefault();},{passive:false});
 document.addEventListener('focusin',e=>{if(e.target&&e.target!==document.body&&!e.target.closest('#notes,#help'))e.target.blur();});
 /* on-screen controls */
 (function(){const c=$('ctrl');let tm=null;
-  const show=()=>{c.classList.add('show');document.body.classList.remove('idle');clearTimeout(tm);tm=setTimeout(()=>{c.classList.remove('show');document.body.classList.add('idle');},3000);};
+  const show=()=>{c.classList.add('show');document.body.classList.remove('idle');clearTimeout(tm);tm=setTimeout(()=>{document.body.classList.add('idle');},3000);};
   document.addEventListener('mousemove',show,{passive:true});show();
   const bind=(id,fn)=>{const el=$(id);
     el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();});
@@ -1010,7 +1035,7 @@ document.addEventListener('focusin',e=>{if(e.target&&e.target!==document.body&&!
 /* one-time shimmer: newly revealed highlightable elements glow once */
 let shimT=[],prevSeen=new Set();
 function shimmer(delay){shimT.forEach(clearTimeout);shimT=[];
-  const s=slides[idx];const els=[...s.querySelectorAll('[data-f]')].filter(el=>revealed(el)&&!prevSeen.has(el));
+  const s=slides[idx];const els=[...s.querySelectorAll('[data-f]:not(.af)')].filter(el=>revealed(el)&&!prevSeen.has(el));
   if(TAPORB.includes(idx))orbs.forEach(o=>{if(!prevSeen.has(o))els.push(o);});
   prevSeen=new Set([...s.querySelectorAll('[data-f]')].filter(revealed));if(TAPORB.includes(idx))orbs.forEach(o=>prevSeen.add(o));
   if(reduce.matches)return;
@@ -1025,7 +1050,7 @@ let start=parseInt((location.hash||'').slice(1))-1;if(!(start>=0&&start<N))start
 idx=start;step=0;slides[start].classList.add('active');setBuilds(start,0,true);coSlides=[start];{const S=norm(layout(start,0));S.rot=0;render(S);}updateUI();
 requestAnimationFrame(()=>requestAnimationFrame(()=>slides[start].classList.add('in')));
 shimmer(1200);
-window.deck={go:(a,b,c)=>go(a,b,c),next,prev,get idx(){return idx},get step(){return step},get black(){return black},setBlack,maxStep,N,toggleOv,focus:k=>applyFocus(k,false),focusNow:k=>applyFocus(k,true),focusKeys,
+window.deck={get fKey(){return fKey},bgClick:()=>bgClick(),go:(a,b,c)=>go(a,b,c),next,prev,get idx(){return idx},get step(){return step},get black(){return black},setBlack,maxStep,N,toggleOv,focus:k=>applyFocus(k,false),focusNow:k=>applyFocus(k,true),focusKeys,
   show(i,st){idx=-1;go(i,st===undefined?maxStep[i]:st,{instant:true});slides[i].classList.add('in');},
   freeze(from,to,t,fromStep){idx=-1;go(from,fromStep===undefined?maxStep[from]:fromStep,{instant:true});slides[from].classList.add('in');idx=to;step=0;setBuilds(to,0,true);const dir=to>from?1:-1;const w=WALLS[from+'>'+to];const tr=w&&dir>0?wallTr(from,to,w):sweepTr(from,to,dir);tr.setup();tr.frame(t);updateUI();return true;},
   freezeBuild(s,st,t){idx=-1;go(s,st-1,{instant:true});slides[s].classList.add('in');step=st;setBuilds(s,st,true);const tr=buildTr(s,st,1);tr.setup();tr.frame(t);updateUI();return true;}};
