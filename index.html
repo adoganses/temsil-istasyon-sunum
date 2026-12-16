@@ -473,10 +473,10 @@ body.idle,body.idle *{cursor:none!important}
 <div id="wall"></div>
 <div id="ui"><div id="pips" style="display:none"></div><span class="num2" id="num">01 / 10</span><svg id="prog" viewBox="0 0 430 40"><path class="base" id="progBase"/><path class="done" id="progDone"/><g id="progNodes"></g></svg></div>
 </div>
-<div id="notes"><h4 id="notesT">Konuşmacı notu</h4><div id="notesB"></div><div class="keys">Cümleye/öğeye tıkla: vurgula · tekrar tıkla: söndür · ilerlemek: kumanda, ok tuşları, ‹ › · sayfa bitince boş alana tıkla: sonraki sayfa · B: siyah ekran · Esc: vurguyu kapat · O: genel bakış · F: tam ekran · H: yardım · N: notları gizle</div></div>
-<div id="help"><h4>Kumanda</h4><p class="hl1">Cümleye/öğeye tıkla: vurgula · Tekrar tıkla: söndür · İlerlemek için: kumanda, ok tuşları veya köşedeki ‹ › düğmeleri<br>Sayfa bitince boş alana tıkla: sonraki sayfa</p><table>
+<div id="notes"><h4 id="notesT">Konuşmacı notu</h4><div id="notesB"></div><div class="keys">Cümleye/öğeye tıkla: vurgula · tekrar tıkla: söndür · ilerlemek: kumanda, ok tuşları, ‹ › · boş alana tıkla: sıradaki cümle / sonraki sayfa · B: siyah ekran · Esc: vurguyu kapat · O: genel bakış · F: tam ekran · H: yardım · N: notları gizle</div></div>
+<div id="help"><h4>Kumanda</h4><p class="hl1">Cümleye/öğeye tıkla: vurgula · Tekrar tıkla: söndür · İlerlemek için: kumanda, ok tuşları veya köşedeki ‹ › düğmeleri<br>Boş alana tıkla: sıradaki cümle / sonraki sayfa</p><table>
 <tr><td>Cümleye / öğeye tıkla</td><td>Vurgula (diğerleri soluklaşır) · tekrar tıkla: söndür · başka öğeye tıkla: vurgu oraya geçer</td></tr>
-<tr><td>Boş alana tıkla</td><td>Vurguyu söndür · sayfa bitince: sonraki sayfa</td></tr>
+<tr><td>Boş alana tıkla</td><td>Vurgu varsa söndür · yoksa sıradaki cümle / sonraki sayfa</td></tr>
 <tr><td>Köşedeki ‹ ›</td><td>Geri / ileri</td></tr>
 <tr><td>Kumanda · PageDown · → · ↓ · Boşluk · Enter</td><td>İleri</td></tr>
 <tr><td>Kumanda · PageUp · ← · ↑</td><td>Geri</td></tr>
@@ -931,6 +931,8 @@ function toggleOv(force){ov=force!==undefined?force:!ov;finishNow();clearFocus()
 /* v5: auto-clickable content (headings, kickers, subs, cover/closing lines, chips, labels, clock, band middle) */
 slides.forEach((s,i)=>{let n=0;s.querySelectorAll('.k1,.k2,h1,h2,.kick,.sub,.mn,.st,.who,.mid,.clock,.co,.pill,.fact,.exl').forEach(el=>{
   if(el.dataset.f||el.closest('[data-f]')||el.querySelector('[data-f]'))return;el.dataset.f='a'+i+'_'+(n++);el.classList.add('af');});});
+/* v6: shrink-wrap text boxes to their text (same line breaks) so the empty area beside them stays background */
+slides.forEach(s=>s.querySelectorAll('h2.hl,.sub,.st').forEach(el=>{const w=el.offsetWidth;if(!w)return;el.style.maxWidth=w+'px';el.style.width='fit-content';}));
 const TAPORB=[0,1,2,3,4,5,6,7,8,9];
 let fKey=null;
 const HGRP=[[1,6,9],[2,4,11],[0,7,10]],HLC=['#E85D4C','#4A7C59','#C9A227'];
@@ -1013,8 +1015,7 @@ document.addEventListener('pointerup',e=>{if(!tS)return;const s=tS;tS=null;blurA
 /* empty background: clear highlight first; if the slide is fully built, the next empty click goes to the next slide */
 function bgClick(){if(anim&&anim.tr.isFocus)finishNow();
   if(fKey){applyFocus(null);return;}
-  if(anim)return;
-  if(step>=maxStep[idx]&&idx<N-1)next();}
+  next();}   /* next step, else next slide; no-op on the last slide's last step */
 document.addEventListener('contextmenu',e=>{e.preventDefault();});
 window.addEventListener('wheel',e=>{if(!e.target.closest||!e.target.closest('#notes,#help'))e.preventDefault();},{passive:false});
 document.addEventListener('focusin',e=>{if(e.target&&e.target!==document.body&&!e.target.closest('#notes,#help'))e.target.blur();});
